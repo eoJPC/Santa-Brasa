@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa Brasa - Comanda com Pagamento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1a1a1a;
+            color: #f5f5f5;
+        }
+
+        /* Header */
+        .header {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 4px solid #d4a373;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #d4a373;
+            text-shadow: 2px 2px 0 #8b5a2b;
+        }
+
+        .header p {
+            color: #ccc;
+            font-style: italic;
+            margin-top: 0.5rem;
+        }
+
+        /* Container principal */
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 1600px;
+            margin: 2rem auto;
+            gap: 2rem;
+            padding: 0 2rem;
+        }
+
+        /* Seção das mesas (esquerda) */
+        .mesas-section {
+            flex: 1;
+            min-width: 280px;
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            border: 1px solid #444;
+            height: fit-content;
+        }
+
+        .mesas-section h2 {
+            color: #d4a373;
+            border-bottom: 2px solid #d4a373;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .mesas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .mesa-btn {
+            background: #3a3a3a;
+            border: 2px solid #555;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 0.8rem 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .mesa-btn:hover {
+            background: #4a4a4a;
+            border-color: #d4a373;
+            transform: scale(1.02);
+        }
+
+        .mesa-btn.selecionada {
+            background: #d4a373;
+            border-color: #b88b4a;
+            color: #1a1a1a;
+            font-weight: 800;
+            box-shadow: 0 0 15px #d4a373;
+        }
+
+        .mesa-btn.ocupada::after {
+            content: "•";
+            color: #ff6b6b;
+            font-size: 1.8rem;
+            position: absolute;
+            top: -10px;
+            right: 5px;
+        }
+
+        /* Seção do cardápio e comanda (direita) */
+        .pedido-section {
+            flex: 3;
+            min-width: 500px;
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            border: 1px solid #444;
+        }
+
+        .info-mesa {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            background: #1f1f1f;
+            padding: 1rem;
+            border-radius: 12px;
+            border-left: 6px solid #d4a373;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .info-mesa h3 {
+            font-size: 1.8rem;
+            color: #d4a373;
+        }
+
+        .total-geral {
+            font-size: 1.6rem;
+            background: #d4a373;
+            color: #1a1a1a;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 800;
+        }
+
+        /* Grid do cardápio */
+        .cardapio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .cardapio-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .cardapio-grid::-webkit-scrollbar-thumb {
+            background: #d4a373;
+            border-radius: 4px;
+        }
+
+        .item-card {
+            background: #333;
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #555;
+            transition: 0.2s;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .item-card:hover {
+            border-color: #d4a373;
+            background: #3a3a3a;
+            transform: translateY(-2px);
+        }
+
+        .item-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: #fff;
+        }
+
+        .item-preco {
+            color: #d4a373;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .item-add {
+            background: #d4a373;
+            color: #1a1a1a;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(212, 163, 115, 0.4);
+        }
+
+        .item-add:hover {
+            background: #b88b4a;
+            transform: scale(1.1);
+        }
+
+        /* Lista da comanda */
+        .comanda-container {
+            background: #1f1f1f;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .comanda-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .comanda-header h3 {
+            color: #d4a373;
+            font-size: 1.6rem;
+        }
+
+        .comanda-actions {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #444;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn:hover {
+            background: #666;
+        }
+
+        .btn-pagamento {
+            background: #2a5c4a;
+        }
+
+        .btn-pagamento:hover {
+            background: #1e7b5e;
+        }
+
+        .btn-finalizar {
+            background: #d4a373;
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+
+        .btn-finalizar:hover {
+            background: #b88b4a;
+        }
+
+        .btn-imprimir {
+            background: #4a6fa5;
+        }
+
+        .btn-imprimir:hover {
+            background: #3a5a8a;
+        }
+
+        .itens-comanda {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .itens-comanda li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #444;
+            font-size: 1rem;
+        }
+
+        .item-nome {
+            color: #fff;
+        }
+
+        .item-valor {
+            color: #d4a373;
+            font-weight: 600;
+        }
+
+        .total-mesa {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #d4a373;
+            border-top: 2px solid #d4a373;
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal de pagamento */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .modal-overlay.ativo {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-pagamento {
+            background: #2a2a2a;
+            border-radius: 30px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            border: 2px solid #d4a373;
+            box-shadow: 0 0 30px #d4a373;
+        }
+
+        .modal-pagamento h2 {
+            color: #d4a373;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .opcoes-pagamento {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .opcao-pagamento {
+            background: #333;
+            border: 2px solid #555;
+            border-radius: 50px;
+            padding: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .opcao-pagamento:hover {
+            border-color: #d4a373;
+            background: #3a3a3a;
+            transform: scale(1.02);
+        }
+
+        .opcao-pagamento.selecionado {
+            background: #d4a373;
+            border-color: #b88b4a;
+            color: #1a1a1a;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-actions .btn {
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #777;
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍖 SANTA BRASA</h1>
+        <p>Churrascaria & Gastronomia • Comanda Eletrônica</p>
+    </div>
+
+    <div class="main-container">
+        <!-- Seleção de Mesas -->
+        <div class="mesas-section">
+            <h2>🎯 Selecione a Mesa</h2>
+            <div class="mesas-grid" id="mesasGrid">
+                <!-- Gerado via JS -->
+            </div>
+        </div>
+
+        <!-- Cardápio e Comanda -->
+        <div class="pedido-section">
+            <div class="info-mesa">
+                <h3>Mesa <span id="mesaNumeroDisplay">--</span></h3>
+                <div class="total-geral" id="totalMesaDisplay">R$ 0,00</div>
+            </div>
+
+            <!-- Cardápio -->
+            <div class="cardapio-grid" id="cardapioGrid">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <!-- Comanda da mesa -->
+            <div class="comanda-container">
+                <div class="comanda-header">
+                    <h3>📝 Comanda</h3>
+                    <div class="comanda-actions">
+                        <button class="btn btn-pagamento" id="btnPagamento">💰 Pagamento</button>
+                        <button class="btn btn-imprimir" id="btnImprimir">🖨️ Imprimir</button>
+                        <button class="btn" id="limparComanda">🧹 Limpar</button>
+                    </div>
+                </div>
+                <ul class="itens-comanda" id="itensComanda">
+                    <li style="justify-content: center; color: #777;">Nenhum item adicionado</li>
+                </ul>
+                <div class="total-mesa">
+                    <span>Total</span>
+                    <span id="totalComanda">R$ 0,00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pagamento -->
+    <div class="modal-overlay" id="modalPagamento">
+        <div class="modal-pagamento">
+            <h2>💰 Forma de Pagamento</h2>
+            <div class="opcoes-pagamento">
+                <div class="opcao-pagamento" data-pagamento="Dinheiro">💵 Dinheiro</div>
+                <div class="opcao-pagamento" data-pagamento="Cartão de Crédito">💳 Cartão de Crédito</div>
+                <div class="opcao-pagamento" data-pagamento="Cartão de Débito">💳 Cartão de Débito</div>
+                <div class="opcao-pagamento" data-pagamento="PIX">📱 PIX</div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="cancelarPagamento">Cancelar</button>
+                <button class="btn btn-finalizar" id="confirmarPagamento">Finalizar Mesa</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Santa Brasa © 2025 - Todos os sabores na sua mesa
+    </div>
+
+    <script>
+        // ---------- CARDÁPIO ----------
+        const cardapio = [
+            { nome: "Budweiser", preco: 14 },
+            { nome: "Heineken", preco: 14 },
+            { nome: "Original Lata", preco: 8 },
+            { nome: "Água Tônica", preco: 5 },
+            { nome: "Água sem gás", preco: 5 },
+            { nome: "Água com gás", preco: 5 },
+            { nome: "Dell Vale Uva", preco: 10 },
+            { nome: "Dell Vale Maracujá", preco: 10 },
+            { nome: "Coca Lata", preco: 8 },
+            { nome: "Guaraná Lata", preco: 8 },
+            { nome: "Fanta Uva Lata", preco: 8 },
+            { nome: "Fanta Laranja Lata", preco: 8 },
+            { nome: "Original 600ml", preco: 18 },
+            { nome: "Cheese Burguer", preco: 30 },
+            { nome: "Cheese Salada", preco: 34 },
+            { nome: "Cheese Bacon", preco: 37 },
+            { nome: "Cheese Double Bacon", preco: 45 },
+            { nome: "Rodeio Burguer", preco: 38 },
+            { nome: "Batata Frita", preco: 35 },
+            { nome: "Batata c/ Bacon e Cheddar", preco: 40 },
+            { nome: "Aipim com Bacon", preco: 40 },
+            { nome: "Isca de Frango", preco: 45 },
+            { nome: "Calabresa", preco: 40 },
+            { nome: "Coração Chapeado", preco: 50 },
+            { nome: "Alcatra Acebolada c/ Batata", preco: 85 },
+            { nome: "Combo pra Galera", preco: 130 },
+            { nome: "Camarão a Panko", preco: 100 },
+            { nome: "Filé de Peixe na Panko", preco: 60 }
+        ];
+        cardapio.sort((a, b) => a.nome.localeCompare(b.nome));
+
+        // ---------- ESTADO ----------
+        let mesas = [];
+        for (let i = 1; i <= 30; i++) {
+            mesas.push({
+                numero: i,
+                itens: [],
+                pago: false,
+                formaPagamento: null
+            });
+        }
+
+        let mesaSelecionada = 1;
+        let pagamentoSelecionado = null;
+
+        // ---------- ELEMENTOS ----------
+        const mesasGrid = document.getElementById('mesasGrid');
+        const cardapioGrid = document.getElementById('cardapioGrid');
+        const itensComandaEl = document.getElementById('itensComanda');
+        const totalComandaEl = document.getElementById('totalComanda');
+        const mesaNumeroDisplay = document.getElementById('mesaNumeroDisplay');
+        const totalMesaDisplay = document.getElementById('totalMesaDisplay');
+        const limparComandaBtn = document.getElementById('limparComanda');
+        const btnPagamento = document.getElementById('btnPagamento');
+        const btnImprimir = document.getElementById('btnImprimir');
+        const modalPagamento = document.getElementById('modalPagamento');
+        const cancelarPagamento = document.getElementById('cancelarPagamento');
+        const confirmarPagamento = document.getElementById('confirmarPagamento');
+        const opcoesPagamento = document.querySelectorAll('.opcao-pagamento');
+
+        // ---------- FUNÇÕES ----------
+        function renderMesas() {
+            mesasGrid.innerHTML = '';
+            for (let i = 1; i <= 30; i++) {
+                const mesa = mesas.find(m => m.numero === i);
+                const btn = document.createElement('button');
+                btn.classList.add('mesa-btn');
+                if (i === mesaSelecionada) btn.classList.add('selecionada');
+                if (mesa.itens.length > 0) btn.classList.add('ocupada');
+                btn.textContent = i;
+                btn.addEventListener('click', () => {
+                    mesaSelecionada = i;
+                    pagamentoSelecionado = null;
+                    renderMesas();
+                    renderComanda();
+                });
+                mesasGrid.appendChild(btn);
+            }
+        }
+
+        function renderCardapio() {
+            cardapioGrid.innerHTML = '';
+            cardapio.forEach(item => {
+                const card = document.createElement('div');
+                card.classList.add('item-card');
+                card.innerHTML = `
+                    <div class="item-info">
+                        <h4>${item.nome}</h4>
+                        <span class="item-preco">R$ ${item.preco.toFixed(2)}</span>
+                    </div>
+                    <button class="item-add" data-nome="${item.nome}" data-preco="${item.preco}">+</button>
+                `;
+                const btn = card.querySelector('.item-add');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    adicionarItem(item.nome, item.preco);
+                });
+                cardapioGrid.appendChild(card);
+            });
+        }
+
+        function adicionarItem(nome, preco) {
+            const mesa = mesas.find(m => m.numero === mesaSelecionada);
+            if (mesa) {
+                mesa.itens.push({ nome, preco });
+                mesa.pago = false;
+                mesa.formaPagamento = null;
+                renderMesas();
+                renderComanda();
+            }
+        }
+
+        function renderComanda() {
+            const mesa = mesas.find(m => m.numero === mesaSelecionada);
+            mesaNumeroDisplay.textContent = mesaSelecionada;
+
+            if (!mesa || mesa.itens.length === 0) {
+                itensComandaEl.innerHTML = '<li style="justify-content: center; color: #777;">Nenhum item adicionado</li>';
+                totalComandaEl.textContent = 'R$ 0,00';
+                totalMesaDisplay.textContent = 'R$ 0,00';
+            } else {
+                let html = '';
+                let total = 0;
+                mesa.itens.forEach(item => {
+                    total += item.preco;
+                    html += `<li><span class="item-nome">${item.nome}</span> <span class="item-valor">R$ ${item.preco.toFixed(2)}</span></li>`;
+                });
+                
+                // Se já foi pago, mostrar forma de pagamento
+                if (mesa.pago && mesa.formaPagamento) {
+                    html += `<li style="color: #4CAF50; font-weight: bold; border-top: 1px dashed #4CAF50; margin-top: 0.5rem; padding-top: 0.5rem;">
+                        <span>✅ Pago via ${mesa.formaPagamento}</span>
+                    </li>`;
+                }
+                
+                itensComandaEl.innerHTML = html;
+                totalComandaEl.textContent = `R$ ${total.toFixed(2)}`;
+                totalMesaDisplay.textContent = `R$ ${total.toFixed(2)}`;
+            }
+        }
+
+        function limparMesa() {
+            if (confirm(`Limpar todos os itens da Mesa ${mesaSelecionada}?`)) {
+                const mesa = mesas.find(m => m.numero === mesaSelecionada);
+                if (mesa) {
+                    mesa.itens = [];
+                    mesa.pago = false;
+                    mesa.formaPagamento = null;
+                    pagamentoSelecionado = null;
+                    renderMesas();
+                    renderComanda();
+                }
+            }
+        }
+
+        // ---------- FUNÇÃO DE IMPRESSÃO (SIMULADA) ----------
+        function imprimirComanda() {
+            const mesa = mesas.find(m => m.numero === mesaSelecionada);
+            if (!mesa || mesa.itens.length === 0) {
+                alert('Mesa vazia. Nada para imprimir.');
+                return;
+            }
+
+            // Calcular total
+            let total = 0;
+            mesa.itens.forEach(item => total += item.preco);
+
+            // Criar conteúdo da impressão
+            const dataHora = new Date().toLocaleString('pt-BR');
+            let conteudo = `----- SANTA BRASA -----\n`;
+            conteudo += `Mesa: ${mesaSelecionada}\n`;
+            conteudo += `Data: ${dataHora}\n`;
+            conteudo += `------------------------\n`;
+            mesa.itens.forEach(item => {
+                conteudo += `${item.nome.padEnd(25, ' ')} R$ ${item.preco.toFixed(2)}\n`;
+            });
+            conteudo += `------------------------\n`;
+            conteudo += `TOTAL: R$ ${total.toFixed(2)}\n`;
+            if (mesa.pago && mesa.formaPagamento) {
+                conteudo += `PAGO: ${mesa.formaPagamento}\n`;
+            } else {
+                conteudo += `STATUS: Aguardando pagamento\n`;
+            }
+            conteudo += `------------------------\n`;
+            conteudo += `Obrigado pela preferência!\n`;
+
+            // Abrir em uma nova janela para simular impressão
+            const janelaImpressao = window.open('', '_blank');
+            janelaImpressao.document.write('<pre>' + conteudo + '</pre>');
+            janelaImpressao.document.close();
+            janelaImpressao.focus();
+            janelaImpressao.print();
+        }
+
+        // ---------- FUNÇÕES DE PAGAMENTO ----------
+        function abrirModalPagamento() {
+            const mesa = mesas.find(m => m.numero === mesaSelecionada);
+            if (!mesa || mesa.itens.length === 0) {
+                alert('Mesa vazia. Adicione itens primeiro.');
+                return;
+            }
+            if (mesa.pago) {
+                alert('Esta mesa já foi paga!');
+                return;
+            }
+            
+            pagamentoSelecionado = null;
+            opcoesPagamento.forEach(opt => opt.classList.remove('selecionado'));
+            modalPagamento.classList.add('ativo');
+        }
+
+        function fecharModalPagamento() {
+            modalPagamento.classList.remove('ativo');
+            pagamentoSelecionado = null;
+        }
+
+        function finalizarMesa() {
+            if (!pagamentoSelecionado) {
+                alert('Selecione uma forma de pagamento!');
+                return;
+            }
+
+            const mesa = mesas.find(m => m.numero === mesaSelecionada);
+            if (mesa && mesa.itens.length > 0) {
+                mesa.pago = true;
+                mesa.formaPagamento = pagamentoSelecionado;
+                
+                // Mostrar mensagem
+                alert(`Mesa ${mesaSelecionada} finalizada com sucesso!\nPagamento: ${pagamentoSelecionado}`);
+                
+                fecharModalPagamento();
+                renderMesas();
+                renderComanda();
+                
+                // Perguntar se quer imprimir
+                if (confirm('Deseja imprimir a comanda?')) {
+                    imprimirComanda();
+                }
+            }
+        }
+
+        // ---------- EVENTOS ----------
+        limparComandaBtn.addEventListener('click', limparMesa);
+        btnPagamento.addEventListener('click', abrirModalPagamento);
+        btnImprimir.addEventListener('click', imprimirComanda);
+        
+        cancelarPagamento.addEventListener('click', fecharModalPagamento);
+        confirmarPagamento.addEventListener('click', finalizarMesa);
+        
+        opcoesPagamento.forEach(opt => {
+            opt.addEventListener('click', () => {
+                opcoesPagamento.forEach(o => o.classList.remove('selecionado'));
+                opt.classList.add('selecionado');
+                pagamentoSelecionado = opt.getAttribute('data-pagamento');
+            });
+        });
+
+        // Fechar modal clicando fora
+        modalPagamento.addEventListener('click', (e) => {
+            if (e.target === modalPagamento) {
+                fecharModalPagamento();
+            }
+        });
+
+        // ---------- INICIALIZAÇÃO ----------
+        renderMesas();
+        renderCardapio();
+        renderComanda();
+    </script>
+</body>
+</html>
